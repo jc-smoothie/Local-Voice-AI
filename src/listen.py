@@ -115,7 +115,7 @@ def listen():
     return recognized_text
 
 
-def listen_for_interruption(playback_finished):
+def listen_for_interruption(playback_finished, monitor_stop):
     """Monitor the microphone while the AI is speaking."""
 
     print("Monitoring for interruptions...")
@@ -145,7 +145,7 @@ def listen_for_interruption(playback_finished):
         device=INPUT_DEVICE
     ) as stream:
 
-        while True:
+        while not monitor_stop.is_set():
             if playback_finished.is_set() and playback_end_deadline is None:
                 playback_end_deadline = time.monotonic() + PLAYBACK_GRACE_PERIOD
 
@@ -157,6 +157,10 @@ def listen_for_interruption(playback_finished):
                 break
 
             audio_chunk, overflowed = stream.read(CHUNK_SIZE)
+
+            if monitor_stop.is_set():
+                break
+
             audio_chunk = np.squeeze(audio_chunk)
 
             recording_chunks += 1
@@ -186,6 +190,10 @@ def listen_for_interruption(playback_finished):
                 break
 
     interrupt_vad_model.reset_states()
+
+    # Don't transcribe audio if monitoring was cancelled
+    if monitor_stop.is_set():
+        return None
 
     if not audio_chunks:
         return None

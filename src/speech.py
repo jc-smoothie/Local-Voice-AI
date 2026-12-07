@@ -25,7 +25,10 @@ VOICE = DEFAULT_VOICE
 
 # Pronunciation replacements for text-to-speech
 PRONUNCIATION_MAP = {
-    "アイカ": "Aika",
+    "アイカ": "Eye-ka",
+    "Aika": "Eye-ka",
+    "hobbies": "hobbiez",
+    "omurice": "o-moo-rice",
 }
 
 # Load Kokoro once
