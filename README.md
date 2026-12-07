@@ -34,7 +34,7 @@ This project aims to create a natural, interactive voice AI experience that runs
 
 ```text
 AI Personality/
-├── Personality/
+├── personality/
 │   └── system_prompt.txt
 │
 ├── models/
@@ -169,7 +169,7 @@ This file controls configurable application settings, including:
 
 The assistant's personality is defined in:
 
-`Personality/system_prompt.txt`
+`personality/system_prompt.txt`
 
 This file controls its personality traits, communication style, conversational behavior, and other character details.
 
