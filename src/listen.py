@@ -134,6 +134,8 @@ def listen_for_interruption(playback_finished, monitor_stop):
 
     recording_chunks = 0
     playback_end_deadline = None
+    consecutive_speech_chunks = 0
+    INTERRUPT_CONFIRMATION_CHUNKS = 5
 
     interrupt_vad_model.reset_states()
 
@@ -171,20 +173,33 @@ def listen_for_interruption(playback_finished, monitor_stop):
             ).item()
 
             if speech_probability >= INTERRUPT_SPEECH_THRESHOLD:
-                if not speech_started:
-                    speech_started = True
-                    print("Interruption detected!")
-                    stop_speaking()
+                consecutive_speech_chunks += 1
 
-                silence_chunks = 0
-                audio_chunks.append(audio_chunk)
+                if not speech_started:
+                    audio_chunks.append(audio_chunk)
+
+                    if consecutive_speech_chunks >= INTERRUPT_CONFIRMATION_CHUNKS:
+                        speech_started = True
+                        print("Interruption detected!")
+                        stop_speaking()
+
+                        silence_chunks = 0
+
+                else:
+                    silence_chunks = 0
+                    audio_chunks.append(audio_chunk)
 
             elif speech_started:
+                consecutive_speech_chunks = 0
                 silence_chunks += 1
                 audio_chunks.append(audio_chunk)
 
                 if silence_chunks >= max_silence_chunks:
                     break
+
+            else:
+                consecutive_speech_chunks = 0
+                audio_chunks.clear()
 
             if recording_chunks >= max_recording_chunks:
                 break
