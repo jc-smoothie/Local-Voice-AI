@@ -25,7 +25,7 @@ print("Interruption detection model loaded successfully!")
 # Recording configuration
 SAMPLE_RATE = 16000
 CHUNK_SIZE = 512
-SILENCE_DURATION = 1.2
+SILENCE_DURATION = 2.0
 MAX_RECORDING_DURATION = 15
 START_TIMEOUT = 10
 
@@ -127,6 +127,7 @@ def listen_for_interruption(playback_finished):
     SILENCE_DURATION = 0.7
     MAX_RECORDING_DURATION = 15
     PLAYBACK_GRACE_PERIOD = 1.5
+    INTERRUPT_SPEECH_THRESHOLD = 0.7
 
     max_silence_chunks = int(SILENCE_DURATION * SAMPLE_RATE / CHUNK_SIZE)
     max_recording_chunks = int(MAX_RECORDING_DURATION * SAMPLE_RATE / CHUNK_SIZE)
@@ -165,7 +166,7 @@ def listen_for_interruption(playback_finished):
                 audio_tensor, SAMPLE_RATE
             ).item()
 
-            if speech_probability >= 0.5:
+            if speech_probability >= INTERRUPT_SPEECH_THRESHOLD:
                 if not speech_started:
                     speech_started = True
                     print("Interruption detected!")

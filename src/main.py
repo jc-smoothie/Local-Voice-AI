@@ -124,7 +124,8 @@ while True:
         messages=messages,
         think=False,
         options={
-            "temperature": 0.8
+            "temperature": 0.8,
+            "num_ctx": 8192
         }
     )
 
