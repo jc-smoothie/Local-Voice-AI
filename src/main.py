@@ -11,17 +11,34 @@ from listen import listen, listen_for_interruption
 # Locate the project root directory
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
-# Locate and load the personality instructions
-PERSONALITY_FILE = PROJECT_DIR / "personality" / "system_prompt.txt"
+# Locate the personality instruction and character profile files
+PERSONALITY_DIR = PROJECT_DIR / "personality"
 
-with open(PERSONALITY_FILE, "r", encoding="utf-8") as file:
+SYSTEM_PROMPT_FILE = PERSONALITY_DIR / "system_prompt.txt"
+CHARACTER_PROFILE_FILE = PERSONALITY_DIR / "aika_profile.txt"
+
+# Load the personality instructions
+with open(SYSTEM_PROMPT_FILE, "r", encoding="utf-8") as file:
     system_prompt = file.read()
+
+# Load Aika's character profile
+with open(CHARACTER_PROFILE_FILE, "r", encoding="utf-8") as file:
+    character_profile = file.read()
+
+# Combine both files into the system context
+system_context = f"""
+{system_prompt}
+
+# Character Profile
+
+{character_profile}
+"""
 
 # Initialize the conversation
 messages = [
     {
         "role": "system",
-        "content": system_prompt
+        "content": system_context
     }
 ]
 
