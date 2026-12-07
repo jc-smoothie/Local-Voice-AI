@@ -3,8 +3,10 @@ import whisper
 import sounddevice as sd
 import numpy as np
 import torch
-from silero_vad import load_silero_vad, VADIterator
+from silero_vad import load_silero_vad
 from speech import stop_speaking
+
+from config import INPUT_DEVICE
 
 # Load Whisper Base model
 print("Loading Whisper Base model...")
@@ -27,18 +29,13 @@ SILENCE_DURATION = 1.2
 MAX_RECORDING_DURATION = 15
 START_TIMEOUT = 10
 
+
 def listen():
     """Record speech dynamically using Silero VAD, then transcribe it."""
 
     print("\nListening... Speak now!")
 
-    vad_iterator = VADIterator(
-        vad_model,
-        sampling_rate=SAMPLE_RATE,
-        threshold=0.5,
-        min_silence_duration_ms=int(SILENCE_DURATION * 1000),
-        speech_pad_ms=200
-    )
+    vad_model.reset_states()
 
     audio_chunks = []
     speech_started = False
@@ -54,7 +51,8 @@ def listen():
         samplerate=SAMPLE_RATE,
         channels=1,
         dtype="float32",
-        blocksize=CHUNK_SIZE
+        blocksize=CHUNK_SIZE,
+        device=INPUT_DEVICE
     ) as stream:
 
         while recording_chunks < max_recording_chunks:
@@ -64,7 +62,7 @@ def listen():
 
             recording_chunks += 1
 
-            # Convert audio to a PyTorch tensor for Silero VAD
+            # Convert audio chunk to PyTorch tensor for Silero VAD
             audio_tensor = torch.from_numpy(audio_chunk)
 
             # Detect speech activity
@@ -89,6 +87,7 @@ def listen():
             # Stop waiting if no speech is detected
             elif recording_chunks >= start_timeout_chunks:
                 print("No speech detected. Try again.")
+                vad_model.reset_states()
                 return None
 
     # Reset VAD model state for the next recording
@@ -103,7 +102,6 @@ def listen():
 
     print("Transcribing...")
 
-    # Transcribe audio using Whisper
     result = whisper_model.transcribe(
         audio,
         language="en",
@@ -112,7 +110,6 @@ def listen():
     )
 
     recognized_text = result["text"].strip()
-
     print(f"\nYou said: {recognized_text}")
 
     return recognized_text
@@ -143,16 +140,14 @@ def listen_for_interruption(playback_finished):
         samplerate=SAMPLE_RATE,
         channels=1,
         dtype="float32",
-        blocksize=CHUNK_SIZE
+        blocksize=CHUNK_SIZE,
+        device=INPUT_DEVICE
     ) as stream:
 
         while True:
-
-            # Start the grace period when playback finishes
             if playback_finished.is_set() and playback_end_deadline is None:
                 playback_end_deadline = time.monotonic() + PLAYBACK_GRACE_PERIOD
 
-            # Stop if the grace period expires and no speech was detected
             if (
                 playback_end_deadline is not None
                 and time.monotonic() >= playback_end_deadline
@@ -205,7 +200,6 @@ def listen_for_interruption(playback_finished):
     )
 
     recognized_text = result["text"].strip()
-
     print(f"\nYou said: {recognized_text}")
 
     return recognized_text if recognized_text else None

@@ -3,14 +3,15 @@ import sounddevice as sd
 import re
 from pathlib import Path
 from ollama import chat
+
+from config import MODEL
 from speech import speak
 from listen import listen, listen_for_interruption
 
-# Select the local language model
-MODEL = "qwen3.5:9b"
+# Locate the project root directory
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 # Locate and load the personality instructions
-PROJECT_DIR = Path(__file__).parent
 PERSONALITY_FILE = PROJECT_DIR / "personality" / "system_prompt.txt"
 
 with open(PERSONALITY_FILE, "r", encoding="utf-8") as file:
@@ -28,6 +29,7 @@ print("AI Personality Voice Chat")
 print("Say 'quit' to exit.\n")
 
 pending_user_input = None
+
 
 def speak_interruptibly(text):
     """Play speech while monitoring for user interruptions."""
@@ -59,6 +61,7 @@ def speak_interruptibly(text):
 
     return interruption["text"]
 
+
 while True:
 
     # Listen for user input
@@ -74,7 +77,6 @@ while True:
         continue
 
     # Check for exit command
-    # Normalize punctuation and capitalization for command detection
     command = re.sub(r"[^\w\s]", "", user_input.lower()).strip()
 
     EXIT_COMMANDS = [
@@ -117,7 +119,10 @@ while True:
     interrupted_text = speak_interruptibly(assistant_message)
 
     # Add the response to conversation history
-    messages.append({"role": "assistant", "content": assistant_message})
+    messages.append({
+        "role": "assistant",
+        "content": assistant_message
+    })
 
     if interrupted_text:
         pending_user_input = interrupted_text

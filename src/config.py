@@ -1,0 +1,15 @@
+# Language model configuration
+MODEL = "qwen3.5:9b"
+
+# Audio device configuration
+INPUT_DEVICE = 1
+OUTPUT_DEVICE = 7
+
+# Text-to-speech configuration
+AVAILABLE_VOICES = [
+    "af_kore",
+    "af_sarah"
+]
+
+VOICE = "af_kore"
+SPEED = 1.0
