@@ -13,7 +13,7 @@ This project aims to create a natural, interactive voice AI experience that runs
 - **Interruptible playback:** Allows the user to interrupt the assistant while it is speaking.
 - **Configurable voices:** Supports multiple Kokoro voices.
 - **Custom personality:** Uses an editable system prompt to define the assistant's personality and conversational behavior.
-- **Local operation:** Runs the AI conversation and speech processing locally.
+- **Local operation:** Runs AI inference, speech recognition, and speech synthesis locally without requiring cloud-based AI APIs.
 
 ## Technologies
 
@@ -28,6 +28,7 @@ This project aims to create a natural, interactive voice AI experience that runs
 | sounddevice | Audio input and output |
 | soundfile | Audio file handling |
 | PyTorch | Machine learning dependencies |
+| NumPy | Audio processing |
 
 ## Project Structure
 
@@ -35,20 +36,29 @@ This project aims to create a natural, interactive voice AI experience that runs
 AI Personality/
 ├── Personality/
 │   └── system_prompt.txt
+│
 ├── models/
 │   └── kokoro/
 │       ├── kokoro-v1.0.onnx
 │       └── voices-v1.0.bin
+│
+├── src/
+│   ├── config.py
+│   ├── listen.py
+│   ├── main.py
+│   ├── speech.py
+│   └── tts_test.py
+│
+├── tests/
+│   └── audio/
+│       └── (generated audio recordings)
+│
 ├── .gitignore
-├── listen.py
-├── main.py
-├── requirements.txt
-├── speech.py
-├── tts_test.py
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
-**Note:** The Kokoro model files are not included in the repository because of their size. They must be downloaded separately.
+**Note:** The `.venv` directory and Python cache files are excluded from the repository. Kokoro model files are also excluded because of their size and must be downloaded separately.
 
 ## Requirements
 
@@ -128,7 +138,7 @@ The resulting directory should look like this:
 ```text
 models/
 └── kokoro/
-    ├── kokoro-v1.0.onnx
+    └── kokoro-v1.0.onnx
     └── voices-v1.0.bin
 ```
 
@@ -137,51 +147,33 @@ models/
 With the virtual environment activated and Ollama running, execute:
 
 ```bash
-python main.py
+python src/main.py
 ```
 
 The application will load the speech engine and begin listening for voice input.
 
 ## Configuration
 
+Project settings are managed through:
+
+`src/config.py`
+
+This file controls configurable application settings, including:
+
+- Ollama language model selection.
+- Audio input and output devices.
+- Text-to-speech voice selection.
+- Speech generation speed.
+
 ### AI Personality
 
 The assistant's personality is defined in:
 
-```text
-Personality/system_prompt.txt
-```
+`Personality/system_prompt.txt`
 
 This file controls its personality traits, communication style, conversational behavior, and other character details.
 
 You can modify this file to customize the assistant without changing the main application code.
-
-### Voice Settings
-
-Voice configuration is located in `speech.py`:
-
-```python
-AVAILABLE_VOICES = ["af_kore", "af_sarah"]
-VOICE = "af_kore"
-SPEED = 1.0
-```
-
-Change `VOICE` to select another available voice:
-
-- `af_kore`
-- `af_sarah`
-
-`SPEED` controls speech generation speed.
-
-### Language Model
-
-The Ollama model is configured in `main.py`:
-
-```python
-MODEL = "qwen3.5:9b"
-```
-
-Change this value to use another compatible model installed through Ollama.
 
 ## Current Development Status
 
@@ -202,10 +194,12 @@ The project is currently focused on improving the reliability and responsiveness
 - Improve speech recognition accuracy and responsiveness.
 - Refine conversational behavior and personality.
 - Improve interruption handling and overall stability.
-- Add more voice customization options.
+- Add more voice customization options, including pitch, intonation, and emotional delivery.
 - Integrate a 2D or 3D avatar.
 - Implement facial expressions, gestures, and emotional reactions.
+- Create a desktop companion with interactive behavior.
 - Explore real-time interaction between the AI and its avatar.
+- Eventually explore multiple AI characters interacting in a shared virtual environment.
 
 ## License
 

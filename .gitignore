@@ -1,15 +1,21 @@
-# Python virtual environment
+# Python virtual environments
 .venv/
 venv/
 
-# Python cache
+# Python cache and compiled files
 __pycache__/
 *.py[cod]
 *.egg-info/
 
+# Test and build artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
 # AI model files
-models/**/*.onnx
-models/**/*.bin
+models/
 
 # Generated audio
 *.wav
@@ -20,7 +26,7 @@ models/**/*.bin
 conversation_history.json
 conversation_history/
 
-# Secrets
+# Secrets and environment variables
 .env
 .env.*
 

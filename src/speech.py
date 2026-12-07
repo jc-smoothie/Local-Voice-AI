@@ -15,7 +15,7 @@ VOICES_FILE = MODEL_DIR / "voices-v1.0.bin"
 AVAILABLE_VOICES = ["af_kore", "af_sarah"]
 VOICE = "af_kore"
 SPEED = 1.0
-OUTPUT_DEVICE = 8
+OUTPUT_DEVICE = 7                                       # the audio output device
 
 # Load Kokoro once
 print("Loading speech engine...")
