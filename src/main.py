@@ -97,11 +97,13 @@ while True:
     command = re.sub(r"[^\w\s]", "", user_input.lower()).strip()
 
     EXIT_COMMANDS = [
-        "quit",
-        "exit",
-        "goodbye",
+        "aika shut down",
+        "aika we're done for now",
+        "aika stop listening",
         "stop listening",
-        "end conversation"
+        "end the conversation",
+        "end our conversation",
+        "goodbye aika"
     ]
 
     if command in EXIT_COMMANDS:

@@ -106,7 +106,7 @@ def listen():
         audio,
         language="en",
         fp16=False,
-        initial_prompt="The user may say commands such as quit, exit, goodbye, or stop listening."
+        initial_prompt="The user may give voice commands to end the conversation, such as 'Aika, shut down', 'Aika, we're done for now', 'Aika, stop listening', 'stop listening', or 'goodbye Aika'."
     )
 
     recognized_text = result["text"].strip()

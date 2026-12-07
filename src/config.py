@@ -11,5 +11,5 @@ AVAILABLE_VOICES = [
     "af_sarah"
 ]
 
-VOICE = "af_kore"
+VOICE = "af_sarah"
 SPEED = 1.0

@@ -23,6 +23,11 @@ VOICES_FILE = MODEL_DIR / "voices-v1.0.bin"
 # Current voice configuration
 VOICE = DEFAULT_VOICE
 
+# Pronunciation replacements for text-to-speech
+PRONUNCIATION_MAP = {
+    "アイカ": "Aika",
+}
+
 # Load Kokoro once
 print("Loading speech engine...")
 kokoro = Kokoro(str(MODEL_FILE), str(VOICES_FILE))
@@ -44,6 +49,11 @@ def clean_speech_text(text):
     """Remove formatting and unnecessary symbols before speech generation."""
 
     text = emoji.replace_emoji(text, replace="")
+
+    # Replace text with pronunciation-friendly equivalents
+    for original, replacement in PRONUNCIATION_MAP.items():
+        text = text.replace(original, replacement)
+
     text = re.sub(r"```(?:\w+)?\s*([\s\S]*?)```", r"\1", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     text = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", text)
@@ -106,4 +116,3 @@ if __name__ == "__main__":
     stop_speaking()
 
     print("Playback interruption test complete!")
-    

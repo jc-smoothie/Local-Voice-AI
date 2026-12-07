@@ -2,7 +2,7 @@ from pathlib import Path
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
-from config import VOICE, SPEED
+from config import SPEED
 
 # Locate the project root directory
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -13,32 +13,53 @@ MODEL_DIR = PROJECT_DIR / "models" / "kokoro"
 MODEL_FILE = MODEL_DIR / "kokoro-v1.0.onnx"
 VOICES_FILE = MODEL_DIR / "voices-v1.0.bin"
 
-# Load Kokoro
+# American English female voices
+TEST_VOICES = [
+    "af_alloy",
+    "af_aoede",
+    "af_bella",
+    "af_heart",
+    "af_jessica",
+    "af_kore",
+    "af_nicole",
+    "af_nova",
+    "af_river",
+    "af_sarah",
+    "af_sky"
+]
+
+# Same dialogue for every voice
+text = (
+    "Hey! It's really nice to see you again. "
+    "I've actually been looking forward to chatting with you today. "
+    "You know, I've been thinking about trying something new lately. "
+    "That sounds exciting! I wonder what we could come up with. "
+    "Anyway, what have you been up to?"
+)
+
+# Load Kokoro once
 print("Loading Kokoro...")
 kokoro = Kokoro(str(MODEL_FILE), str(VOICES_FILE))
 
-# Test speech
-text = (
-    "Hello! It's nice to finally meet you. "
-    "I've been looking forward to talking with you. "
-    "So, what should we explore today?"
-)
-
-print("Generating speech...")
-
-samples, sample_rate = kokoro.create(
-    text,
-    voice=VOICE,
-    speed=SPEED,
-    lang="en-us"
-)
-
-# Save generated audio in the project test directory
+# Create output directory
 OUTPUT_DIR = PROJECT_DIR / "tests" / "audio"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-OUTPUT_FILE = OUTPUT_DIR / "tts_test.wav"
+# Generate a recording for each voice
+for voice in TEST_VOICES:
+    print(f"\nGenerating speech for {voice}...")
 
-sf.write(OUTPUT_FILE, samples, sample_rate)
+    samples, sample_rate = kokoro.create(
+        text,
+        voice=voice,
+        speed=SPEED,
+        lang="en-us"
+    )
 
-print(f"Audio generated successfully: {OUTPUT_FILE}")
+    output_file = OUTPUT_DIR / f"{voice}_test.wav"
+
+    sf.write(output_file, samples, sample_rate)
+
+    print(f"Saved: {output_file}")
+
+print("\nAll voice tests completed!")
