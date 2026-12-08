@@ -1,13 +1,13 @@
-import time
-import threading
-import sounddevice as sd
 import re
-from pathlib import Path
+import sounddevice as sd
+import threading
+import time
 from ollama import chat
+from pathlib import Path
+from listen import listen, listen_for_interruption
+from speech import speak, stop_speaking
 
 from config import MODEL
-from speech import speak, stop_speaking
-from listen import listen, listen_for_interruption
 
 # Locate the project root directory
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -142,7 +142,8 @@ try:
             "and conversation",
             "and the conversation",
             "and our conversation",
-            "goodbye"
+            "goodbye",
+            "quit"
         ]
 
         if command in EXIT_COMMANDS:

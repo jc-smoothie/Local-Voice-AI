@@ -1,17 +1,25 @@
-import time
-import whisper
-import sounddevice as sd
 import numpy as np
+import sounddevice as sd
+import time
 import torch
+import whisper
+from collections import deque
 from silero_vad import load_silero_vad
 from speech import stop_speaking
 
 from config import INPUT_DEVICE
 
-# Load Whisper Base model
+# Whisper configuration
 print("Loading Whisper Base model...")
 whisper_model = whisper.load_model("base")
 print("Whisper Base model loaded successfully!")
+
+WHISPER_PROMPT = (
+    "The AI assistant's name is Aika, pronounced AY-kah. "
+    "The user may give English voice commands to end the conversation, "
+    "such as 'quit', 'goodbye', 'shut down', 'stop listening', "
+    "'end the conversation', or 'end our conversation'."
+)
 
 # Load Silero VAD model
 print("Loading Silero VAD model...")
@@ -25,9 +33,19 @@ print("Interruption detection model loaded successfully!")
 # Recording configuration
 SAMPLE_RATE = 16000
 CHUNK_SIZE = 512
+
 SILENCE_DURATION = 2.0
 MAX_RECORDING_DURATION = 15
 START_TIMEOUT = 10
+PRE_RECORDING_DURATION = 0.3
+
+# Interruption detection configuration
+INTERRUPT_SILENCE_DURATION = 1.5
+INTERRUPT_MAX_RECORDING_DURATION = 15
+INTERRUPT_PRE_RECORDING_DURATION = 0.3
+PLAYBACK_GRACE_PERIOD = 1.5
+INTERRUPT_SPEECH_THRESHOLD = 0.7
+INTERRUPT_CONFIRMATION_CHUNKS = 5
 
 
 def listen():
@@ -38,6 +56,11 @@ def listen():
     vad_model.reset_states()
 
     audio_chunks = []
+
+    pre_recording_buffer = deque(
+        maxlen=int(PRE_RECORDING_DURATION * SAMPLE_RATE / CHUNK_SIZE)
+    )
+
     speech_started = False
     silence_chunks = 0
 
@@ -62,16 +85,16 @@ def listen():
 
             recording_chunks += 1
 
-            # Convert audio chunk to PyTorch tensor for Silero VAD
             audio_tensor = torch.from_numpy(audio_chunk)
-
-            # Detect speech activity
             speech_probability = vad_model(audio_tensor, SAMPLE_RATE).item()
 
             if speech_probability >= 0.5:
+
                 if not speech_started:
                     speech_started = True
                     print("Speech detected!")
+
+                    audio_chunks.extend(pre_recording_buffer)
 
                 silence_chunks = 0
                 audio_chunks.append(audio_chunk)
@@ -84,20 +107,19 @@ def listen():
                     print("Speech finished.")
                     break
 
-            # Stop waiting if no speech is detected
-            elif recording_chunks >= start_timeout_chunks:
+            else:
+                pre_recording_buffer.append(audio_chunk)
+
+            if not speech_started and recording_chunks >= start_timeout_chunks:
                 print("No speech detected. Try again.")
                 vad_model.reset_states()
                 return None
 
-    # Reset VAD model state for the next recording
     vad_model.reset_states()
 
-    # Check whether any speech was recorded
     if not audio_chunks:
         return None
 
-    # Combine audio chunks
     audio = np.concatenate(audio_chunks)
 
     print("Transcribing...")
@@ -106,7 +128,7 @@ def listen():
         audio,
         language="en",
         fp16=False,
-        initial_prompt="The user may give voice commands to end the conversation, such as 'Aika, shut down', 'Aika, we're done for now', 'Aika, stop listening', 'stop listening', or 'goodbye Aika'."
+        initial_prompt=WHISPER_PROMPT
     )
 
     recognized_text = result["text"].strip()
@@ -121,21 +143,28 @@ def listen_for_interruption(playback_finished, monitor_stop):
     print("Monitoring for interruptions...")
 
     audio_chunks = []
+
+    pre_recording_buffer = deque(
+        maxlen=int(
+            INTERRUPT_PRE_RECORDING_DURATION * SAMPLE_RATE / CHUNK_SIZE
+        )
+    )
+
     speech_started = False
     silence_chunks = 0
-
-    SILENCE_DURATION = 0.7
-    MAX_RECORDING_DURATION = 15
-    PLAYBACK_GRACE_PERIOD = 1.5
-    INTERRUPT_SPEECH_THRESHOLD = 0.7
-
-    max_silence_chunks = int(SILENCE_DURATION * SAMPLE_RATE / CHUNK_SIZE)
-    max_recording_chunks = int(MAX_RECORDING_DURATION * SAMPLE_RATE / CHUNK_SIZE)
-
-    recording_chunks = 0
-    playback_end_deadline = None
     consecutive_speech_chunks = 0
-    INTERRUPT_CONFIRMATION_CHUNKS = 5
+    recording_chunks = 0
+
+    max_silence_chunks = int(
+        INTERRUPT_SILENCE_DURATION * SAMPLE_RATE / CHUNK_SIZE
+    )
+
+    max_recording_chunks = int(
+        INTERRUPT_MAX_RECORDING_DURATION * SAMPLE_RATE / CHUNK_SIZE
+    )
+
+    playback_end_deadline = None
+    interruption_start_time = None
 
     interrupt_vad_model.reset_states()
 
@@ -148,8 +177,11 @@ def listen_for_interruption(playback_finished, monitor_stop):
     ) as stream:
 
         while not monitor_stop.is_set():
+
             if playback_finished.is_set() and playback_end_deadline is None:
-                playback_end_deadline = time.monotonic() + PLAYBACK_GRACE_PERIOD
+                playback_end_deadline = (
+                    time.monotonic() + PLAYBACK_GRACE_PERIOD
+                )
 
             if (
                 playback_end_deadline is not None
@@ -165,48 +197,66 @@ def listen_for_interruption(playback_finished, monitor_stop):
 
             audio_chunk = np.squeeze(audio_chunk)
 
-            recording_chunks += 1
-
             audio_tensor = torch.from_numpy(audio_chunk)
+
             speech_probability = interrupt_vad_model(
                 audio_tensor, SAMPLE_RATE
             ).item()
 
             if speech_probability >= INTERRUPT_SPEECH_THRESHOLD:
+
                 consecutive_speech_chunks += 1
 
                 if not speech_started:
-                    audio_chunks.append(audio_chunk)
+
+                    pre_recording_buffer.append(audio_chunk)
 
                     if consecutive_speech_chunks >= INTERRUPT_CONFIRMATION_CHUNKS:
+
                         speech_started = True
+                        interruption_start_time = time.monotonic()
+
                         print("Interruption detected!")
+
+                        # Stop Aika's playback
                         stop_speaking()
 
+                        # Include audio captured immediately before detection
+                        audio_chunks.extend(pre_recording_buffer)
+
+                        recording_chunks = len(audio_chunks)
                         silence_chunks = 0
 
                 else:
                     silence_chunks = 0
                     audio_chunks.append(audio_chunk)
+                    recording_chunks += 1
 
             elif speech_started:
+
                 consecutive_speech_chunks = 0
                 silence_chunks += 1
+
                 audio_chunks.append(audio_chunk)
+                recording_chunks += 1
 
                 if silence_chunks >= max_silence_chunks:
                     break
 
             else:
-                consecutive_speech_chunks = 0
-                audio_chunks.clear()
 
-            if recording_chunks >= max_recording_chunks:
+                consecutive_speech_chunks = 0
+                pre_recording_buffer.append(audio_chunk)
+
+            # Limit the duration of the actual interruption recording
+            if (
+                speech_started
+                and recording_chunks >= max_recording_chunks
+            ):
                 break
 
     interrupt_vad_model.reset_states()
 
-    # Don't transcribe audio if monitoring was cancelled
     if monitor_stop.is_set():
         return None
 
@@ -220,10 +270,12 @@ def listen_for_interruption(playback_finished, monitor_stop):
     result = whisper_model.transcribe(
         audio,
         language="en",
-        fp16=False
+        fp16=False,
+        initial_prompt=WHISPER_PROMPT
     )
 
     recognized_text = result["text"].strip()
+
     print(f"\nYou said: {recognized_text}")
 
     return recognized_text if recognized_text else None

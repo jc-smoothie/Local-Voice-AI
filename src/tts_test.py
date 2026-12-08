@@ -1,6 +1,6 @@
-from pathlib import Path
 import soundfile as sf
 from kokoro_onnx import Kokoro
+from pathlib import Path
 
 from config import SPEED
 

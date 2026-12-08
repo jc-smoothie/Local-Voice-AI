@@ -1,8 +1,8 @@
-from pathlib import Path
-import re
 import emoji
+import re
 import sounddevice as sd
 from kokoro_onnx import Kokoro
+from pathlib import Path
 
 from config import (
     AVAILABLE_VOICES,
