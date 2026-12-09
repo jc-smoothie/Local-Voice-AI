@@ -17,7 +17,8 @@ WHISPER_PROMPT = (
     "The AI assistant's name is Aika, pronounced AY-kah. "
     "The user may give English voice commands to end the conversation, "
     "such as 'quit', 'goodbye', 'shut down', 'stop listening', "
-    "'end the conversation', or 'end our conversation'."
+    "'end the conversation', or 'end our conversation'. "
+    "Common names and titles include Ado and Frieren: Beyond Journey's End."
 )
 
 # Load Silero VAD model

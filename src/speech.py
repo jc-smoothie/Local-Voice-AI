@@ -29,6 +29,7 @@ PRONUNCIATION_MAP = {
     "Aika": "Eye-ka",
     "hobbies": "hobbiez",
     "omurice": "o-moo-rice",
+    "culinary": "kuh-luh-nair-ee",
 }
 
 # Load Kokoro once
