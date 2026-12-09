@@ -48,55 +48,65 @@ print("Say 'quit' to exit.\n")
 
 pending_user_input = None
 
+
 def speak_interruptibly(text):
     """Play speech while monitoring for user interruptions."""
 
     playback_finished = threading.Event()
     monitor_stop = threading.Event()
-    playback_done = threading.Event()
+    interruption_detected = threading.Event()
+
     interruption = {"text": None}
 
     def monitor_microphone():
         interruption["text"] = listen_for_interruption(
             playback_finished,
-            monitor_stop
+            monitor_stop,
+            interruption_detected
         )
 
-    def wait_for_playback():
-        try:
-            sd.wait()
-        finally:
-            playback_done.set()
+    # Generate speech and start audio playback
+    synthesis_start = time.perf_counter()
 
-    # Start audio playback
     speak(text)
 
-    # Monitor the microphone on a separate thread
+    synthesis_time = time.perf_counter() - synthesis_start
+    print(f"Speech synthesis time: {synthesis_time:.2f} seconds")
+
+    playback_start = time.perf_counter()
+
+    # Start microphone monitoring on a separate thread
     monitor_thread = threading.Thread(
         target=monitor_microphone,
         daemon=True
     )
     monitor_thread.start()
 
-    # Wait for playback on a separate thread
-    playback_thread = threading.Thread(
-        target=wait_for_playback,
-        daemon=True
-    )
-    playback_thread.start()
-
     try:
-        # Wait until playback finishes
-        while not playback_done.wait(timeout=0.05):
-            pass
+        # Monitor playback from the main thread
+        while True:
+
+            # Stop playback if the user interrupts
+            if interruption_detected.is_set():
+                stop_speaking()
+                break
+
+            # Check whether audio playback has finished
+            playback_stream = sd.get_stream()
+
+            if playback_stream is None or not playback_stream.active:
+                break
+
+            time.sleep(0.05)
+
+        playback_time = time.perf_counter() - playback_start
+        print(f"Audio playback time: {playback_time:.2f} seconds")
 
         # Tell the microphone monitor that playback has ended
         playback_finished.set()
 
-        # Wait for the interruption monitoring grace period
+        # Wait for interruption recording and transcription to finish
         monitor_thread.join()
-
-        playback_thread.join()
 
     except KeyboardInterrupt:
         # Stop audio playback immediately
@@ -106,9 +116,8 @@ def speak_interruptibly(text):
         monitor_stop.set()
         playback_finished.set()
 
-        # Wait for both threads to exit
+        # Wait for the monitor to exit
         monitor_thread.join()
-        playback_thread.join()
 
         # Pass the interrupt to the main program
         raise
@@ -160,6 +169,9 @@ try:
 
         print("\nThinking...")
 
+        # Measure response generation time
+        generation_start = time.perf_counter()
+
         # Generate a response using Ollama
         response = chat(
             model=MODEL,
@@ -168,8 +180,13 @@ try:
             options={
                 "temperature": 0.8,
                 "num_ctx": 8192
-            }
+            },
+            keep_alive=-1
         )
+
+        # Measure response generation time
+        generation_time = time.perf_counter() - generation_start
+        print(f"Response generation time: {generation_time:.2f} seconds")
 
         # Retrieve and display the AI's response
         assistant_message = response.message.content

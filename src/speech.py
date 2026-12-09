@@ -53,6 +53,9 @@ def clean_speech_text(text):
 
     text = emoji.replace_emoji(text, replace="")
 
+    # Expand abbreviations for more natural speech
+    text = re.sub(r"\bvs\.(?=\s|$|[,!?;:])", "versus", text, flags=re.IGNORECASE)
+
     # Replace text with pronunciation-friendly equivalents
     for original, replacement in PRONUNCIATION_MAP.items():
         text = text.replace(original, replacement)
@@ -86,6 +89,20 @@ def speak(text):
         lang="en-us"
     )
 
+    print(f"\nKokoro sample rate: {sample_rate}")
+    print(f"Audio samples: {len(samples)}")
+    print(f"Audio duration: {len(samples) / sample_rate:.2f} seconds")
+    print(f"Audio data type: {samples.dtype}")
+
+    import numpy as np
+
+    silence = np.zeros(int(sample_rate * 0.25), dtype=samples.dtype)
+    samples = np.concatenate((silence, samples))
+
+    import time
+
+    time.sleep(0.1)
+
     sd.play(
         samples,
         sample_rate,
@@ -101,21 +118,14 @@ def stop_speaking():
 
 
 if __name__ == "__main__":
-    import time
-
-    print(f"Testing voice: {VOICE}")
-
     speak(
-        "This is a playback interruption test. "
-        "The audio should stop while I am speaking. "
-        "Here is another sentence to make sure the test lasts long enough. "
-        "And here is one more sentence that should never finish playing."
+        "Hey! It's really nice to see you again. "
+        "I've actually been looking forward to chatting with you today. "
+        "You know, I've been thinking about trying something new lately. "
+        "That sounds exciting! I wonder what we could come up with. "
+        "Anyway, what have you been up to? "
+        "How are you doing today? "
+        "That's a really interesting question. "
+        "I think the best conversations happen when we can just relax and talk."
     )
-
-    print("Audio started!")
-    time.sleep(3)
-
-    print("Stopping audio...")
-    stop_speaking()
-
-    print("Playback interruption test complete!")
+    sd.wait()

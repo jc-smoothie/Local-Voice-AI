@@ -1,0 +1,108 @@
+Loading speech engine...
+Speech engine ready!
+Loading Whisper Base model...
+Whisper Base model loaded successfully!
+Loading Silero VAD model...
+C:\Users\jc smoothie\Documents\AI Personality\.venv\Lib\site-packages\torch\jit\_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
+Silero VAD model loaded successfully!
+Interruption detection model loaded successfully!
+AI Personality Voice Chat
+Say 'quit' to exit.
+
+
+Listening... Speak now!
+No speech detected. Try again.
+I didn't catch that. Let's try again.
+
+
+Listening... Speak now!
+Speech detected!
+Speech finished.
+Transcribing...
+
+You said: Hey Aika, how's it going?
+
+Thinking...
+
+AI: Not bad! Just hanging out in my room, probably with one earbud in listening to some J-pop on repeat. You know how I get—easily distracted by a catchy chorus and ends up humming along or trying to figure out the chords on my guitar.
+
+How about you? Anything fun happening today, or are you just vibing like usual?
+
+Monitoring for interruptions...
+
+Listening... Speak now!
+Speech detected!
+Speech finished.
+Transcribing...
+
+You said: What do you think makes a video game genuinely enjoyable?
+
+Thinking...
+
+AI: That’s a great question! Honestly, I think it all comes down to whether the world feels alive and if I can get emotionally invested in what’s happening. For me, it’s not just about cool graphics or flashy combat—it’s about the story, the characters, and how much I care about their journeys.
+
+Like, if I’m playing an RPG and I start worrying about a side character who has a really tragic backstory, or if I feel like my choices actually matter in shaping the outcome? That’s when it clicks for me. The mechanics don’t even need to be perfect—if the world pulls me in enough, I’ll forgive clunky controls or slow pacing just because I’m having fun exploring and figuring things out.
+
+Also, let’s be real: sometimes a good game is just one with really memorable music and art style that sets the mood perfectly. Oh, and if there are some neat little secrets to uncover? Bonus points!
+
+So yeah, for me it’s about connection—both to the story and the experience itself. What about you? Do you lean more toward gameplay mechanics or storytelling too?
+
+Monitoring for interruptions...
+
+Listening... Speak now!
+Speech detected!
+Speech finished.
+Transcribing...
+
+You said: I think gameplay matters more than story, personally.
+
+Thinking...
+
+AI: That's fair! I get where you're coming from. If the mechanics are clunky or the combat feels broken, it's really hard to stay immersed in even the best stories. There's something satisfying about tight controls, a solid progression system, and puzzles that actually make sense once you figure them out. That kind of "flow state" is definitely addictive.
+
+But I think it depends on what you're looking for in a game right now. For an RPG, sometimes the story acts as this emotional anchor that keeps me pushing through tedious exploration or repetitive grinding. Other times, if the gameplay hook is strong enough—like a really cool battle system or unique movement mechanics—I might not even care about the plot at all!
+
+What kind of games do you usually gravitate toward? Are there any titles where you found the story dragging despite great gameplay, or maybe some where a simple mechanic just hooked you immediately?
+
+Monitoring for interruptions...
+
+Listening... Speak now!
+Speech detected!
+Speech finished.
+Transcribing...
+
+You said: That's an interesting way of looking at it.
+
+Thinking...
+
+AI: Haha, thank you! I guess I just got caught up in how much my heart sinks when a side character gets hurt. Maybe that sounds a little too dramatic for someone who prioritizes mechanics, but hey, emotional investment is real for me!
+
+I'm glad we're seeing things from different angles though. It actually makes discussing games even more fun because we can talk about why *we* love what we love without one of us being "wrong."
+
+Speaking of which, do you think there are any upcoming titles that might bridge the gap? Like a game where the combat system is so addictive that I forget I was supposed to care about the plot? Or maybe something with story mechanics that feel incredibly tight?
+
+Monitoring for interruptions...
+
+Listening... Speak now!
+Speech detected!
+Speech finished.
+Transcribing...
+
+You said: Anyway, I think I'm going to head out.
+
+Thinking...
+
+AI: Ah, got it! No need to overstay your welcome then. Thanks for chatting about games—it was nice talking about what makes us connect with them differently.
+
+Have a good one out there! Take care of yourself, and maybe grab something spicy on the way back if you're feeling adventurous (though don't say I didn't warn you!). 👋
+
+Monitoring for interruptions...
+
+Listening... Speak now!
+Speech detected!
+Speech finished.
+Transcribing...
+
+You said: Goodbye.
+Goodbye!

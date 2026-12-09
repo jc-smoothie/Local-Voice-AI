@@ -34,7 +34,10 @@ text = (
     "I've actually been looking forward to chatting with you today. "
     "You know, I've been thinking about trying something new lately. "
     "That sounds exciting! I wonder what we could come up with. "
-    "Anyway, what have you been up to?"
+    "Anyway, what have you been up to? "
+    "How are you doing today? "
+    "That's a really interesting question. "
+    "I think the best conversations happen when we can just relax and talk."
 )
 
 # Load Kokoro once

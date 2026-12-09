@@ -5,7 +5,6 @@ import torch
 import whisper
 from collections import deque
 from silero_vad import load_silero_vad
-from speech import stop_speaking
 
 from config import INPUT_DEVICE
 
@@ -34,8 +33,8 @@ print("Interruption detection model loaded successfully!")
 SAMPLE_RATE = 16000
 CHUNK_SIZE = 512
 
-SILENCE_DURATION = 2.0
-MAX_RECORDING_DURATION = 15
+SILENCE_DURATION = 1.5
+MAX_RECORDING_DURATION = 30
 START_TIMEOUT = 10
 PRE_RECORDING_DURATION = 0.3
 
@@ -52,7 +51,7 @@ def listen():
     """Record speech dynamically using Silero VAD, then transcribe it."""
 
     print("\nListening... Speak now!")
-
+    recording_start = time.perf_counter()
     vad_model.reset_states()
 
     audio_chunks = []
@@ -116,13 +115,15 @@ def listen():
                 return None
 
     vad_model.reset_states()
+    recording_time = time.perf_counter() - recording_start
+    print(f"Recording time: {recording_time:.2f} seconds")
 
     if not audio_chunks:
         return None
 
     audio = np.concatenate(audio_chunks)
-
     print("Transcribing...")
+    transcription_start = time.perf_counter()
 
     result = whisper_model.transcribe(
         audio,
@@ -131,13 +132,16 @@ def listen():
         initial_prompt=WHISPER_PROMPT
     )
 
+    transcription_time = time.perf_counter() - transcription_start
+    print(f"Transcription time: {transcription_time:.2f} seconds")
+
     recognized_text = result["text"].strip()
     print(f"\nYou said: {recognized_text}")
 
     return recognized_text
 
 
-def listen_for_interruption(playback_finished, monitor_stop):
+def listen_for_interruption(playback_finished, monitor_stop, interruption_detected):
     """Monitor the microphone while the AI is speaking."""
 
     print("Monitoring for interruptions...")
@@ -218,12 +222,12 @@ def listen_for_interruption(playback_finished, monitor_stop):
 
                         print("Interruption detected!")
 
-                        # Stop Aika's playback
-                        stop_speaking()
+                        # Notify the main thread that playback should stop
+                        interruption_detected.set()
 
                         # Include audio captured immediately before detection
                         audio_chunks.extend(pre_recording_buffer)
-
+                        
                         recording_chunks = len(audio_chunks)
                         silence_chunks = 0
 
@@ -266,6 +270,7 @@ def listen_for_interruption(playback_finished, monitor_stop):
     audio = np.concatenate(audio_chunks)
 
     print("Transcribing interruption...")
+    transcription_start = time.perf_counter()
 
     result = whisper_model.transcribe(
         audio,
@@ -274,8 +279,10 @@ def listen_for_interruption(playback_finished, monitor_stop):
         initial_prompt=WHISPER_PROMPT
     )
 
-    recognized_text = result["text"].strip()
+    transcription_time = time.perf_counter() - transcription_start
+    print(f"Interruption transcription time: {transcription_time:.2f} seconds")
 
+    recognized_text = result["text"].strip()
     print(f"\nYou said: {recognized_text}")
 
     return recognized_text if recognized_text else None
