@@ -47,6 +47,7 @@ print("AI Personality Voice Chat")
 print("Say 'quit' to exit.\n")
 
 pending_user_input = None
+MAX_HISTORY_EXCHANGES = 4
 
 
 def speak_interruptibly(text):
@@ -200,6 +201,12 @@ try:
             "role": "assistant",
             "content": assistant_message
         })
+
+        # Keep only the most recent conversation exchanges
+        max_history_messages = MAX_HISTORY_EXCHANGES * 2
+
+        if len(messages) > max_history_messages + 1:
+            messages = [messages[0]] + messages[-max_history_messages:]
 
         if interrupted_text:
             pending_user_input = interrupted_text
